@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEL 220 კვ/110 კვ ქვესადგურის მაღალი დონის სიმულატორი</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>⚡ SEL რელეების კვანძური ქვესადგურის ერთხაზოვანი მოდელი (Single-Line Diagram)</h1>
+    
+    <div style="background: #161622; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #313244; display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; align-items: center;">
+        <div style="display:flex; gap:10px; flex-direction:column;">
+            <label style="color: #cdd6f4; font-size:12px;">🛣️ 110კვ ხაზი (კმ): <input type="number" id="inputLength" value="50" style="width: 70px; background:#1e1e2e; color:#fff; border:1px solid #45475a; padding:3px;"></label>
+            <label style="color: #cdd6f4; font-size:12px;">🌀 AT-1 სიმძლავრე (MVA): <input type="number" id="inputAT1" value="250" style="width: 70px; background:#1e1e2e; color:#fff; border:1px solid #45475a; padding:3px;"></label>
+        </div>
+        <div style="display:flex; gap:10px; flex-direction:column;">
+            <label style="color: #cdd6f4; font-size:12px;">🌀 AT-2 სიმძლავრე (MVA): <input type="number" id="inputAT2" value="250" style="width: 70px; background:#1e1e2e; color:#fff; border:1px solid #45475a; padding:3px;"></label>
+            <label style="color: #cdd6f4; font-size:12px;">⚡ T-1 სიმძლავრე (MVA): <input type="number" id="inputT1MVA" value="63" style="width: 70px; background:#1e1e2e; color:#fff; border:1px solid #45475a; padding:3px;"></label>
+        </div>
+        <div style="display:flex; gap:10px; flex-direction:column;">
+            <label style="color: #cdd6f4; font-size:12px;">⚡ T-2 სიმძლავრე (MVA): <input type="number" id="inputT2MVA" value="40" style="width: 70px; background:#1e1e2e; color:#fff; border:1px solid #45475a; padding:3px;"></label>
+            <label style="color: #cdd6f4; font-size:12px;">🏭 35კვ ხაზი (კმ): <input type="number" id="inputLength35" value="15" style="width: 70px; background:#1e1e2e; color:#fff; border:1px solid #45475a; padding:3px;"></label>
+        </div>
+        <div style="display:flex; gap:10px; flex-direction:column;">
+            <label style="color: #cdd6f4; font-size:12px;">🏙️ 10კვ საქალაქო (კმ): <input type="number" id="inputLength10" value="8" style="width: 70px; background:#1e1e2e; color:#fff; border:1px solid #45475a; padding:3px;"></label>
+            <label style="color: #cdd6f4; font-size:12px;">📐 10კვ რეგიონული (კმ): <input type="number" id="inputLengthRegional10" value="12" style="width: 70px; background:#1e1e2e; color:#fff; border:1px solid #45475a; padding:3px;"></label>
+            <button onclick="updateSystemParams()" style="cursor:pointer; background:#89b4fa; color:#11111b; border:none; padding:6px; border-radius:4px; font-weight:bold; margin-top:5px;">📊 გადაანგარიშება</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="main-panel">
+            <h3>🌐 ქვესადგურის ტექნოლოგიური სქემა</h3>
+            <div class="grid-visualization" id="grid">
+                <svg class="svg-connections">
+                    <path id="path-at1" class="flow-line active" />
+                    <path id="path-at2" class="flow-line active" />
+                    <path id="path-bus1" class="flow-line active" />
+                    <path id="path-bus2" class="flow-line active" />
+                    <path id="path-bus-coupler" class="flow-line active" /> <path id="path-userA" class="flow-line active" />
+                    <path id="path-t1" class="flow-line active" />
+                    <path id="path-t2" class="flow-line active" />
+                    <path id="path-userB" class="flow-line active" />
+                    <path id="path-userE" class="flow-line active" />
+                    <path id="path-userC" class="flow-line active" />
+                    <path id="path-userD" class="flow-line active" />
+                </svg>
+                <div class="spark" id="faultSpark">⚡</div>
+                
+                <div class="busbar bus-220" id="node-gen"><span class="busbar-label">220 კვ სისტემური სალტე</span></div>
+                
+                <div class="node element-at" id="node-at1" style="left: 15%; top: 80px;"><div class="node-icon">🌀</div><div class="node-title">AT-1 (220/110 კვ)</div><div class="relay-box-sel">SEL-487E</div></div>
+                <div class="node element-at" id="node-at2" style="left: 70%; top: 80px;"><div class="node-icon">🌀</div><div class="node-title">AT-2 (220/110 კვ)</div><div class="relay-box-sel">SEL-487E</div></div>
+                
+                <div class="busbar bus-110" id="node-bus110-1" style="left: 5%; top: 180px; width: 38%;"><span class="busbar-label">110 კვ სალტე — I სექცია</span></div>
+                
+                <div class="node" id="node-coupler" style="left: 45%; top: 160px; width: 100px; padding: 2px; border-color: #cdd6f4; background: #242535;">
+                    <div class="node-title" style="font-size: 9px;">⏹️ სექციური Q-110</div>
+                    <div class="relay-box-sel" style="font-size: 8px;">SEL-451</div>
+                    <div class="node-spec" id="statusCoupler" style="font-size: 8px; color: var(--success);">ჩართულია</div>
+                </div>
+                
+                <div class="busbar bus-110" id="node-bus110-2" style="right: 5%; top: 180px; width: 38%;"><span class="busbar-label">110 კვ სალტე — II სექცია</span></div>
+                
+                <div class="node element-feeder" id="node-userA" style="left: 8%; top: 230px;"><div class="node-title">🛣️ ეგხ "მაგისტრალი ა"</div><div class="node-voltage">110 კვ</div><div class="relay-box-sel">SEL-311L</div><div class="node-spec" id="statusA">ჩართულია</div></div>
+                <div class="node element-transformer" id="node-trans1" style="left: 26%; top: 230px;"><div class="node-icon">⚡</div><div class="node-title">ტრანსფ. T-1</div><div class="node-voltage">110/10 კვ</div><div class="relay-box-sel">SEL-487E</div></div>
+                <div class="node element-transformer" id="node-trans2" style="right: 20%; top: 230px;"><div class="node-icon">⚡</div><div class="node-title">ტრანსფ. T-2</div><div class="node-voltage">110/35/6 კვ</div><div class="relay-box-sel">SEL-487E</div></div>
+                
+                <div class="node element-feeder" id="node-userB" style="left: 18%; top: 350px;"><div class="node-title">🏙️ ქალაქის ფიდერი (10 კვ)</div><div class="relay-box-sel">SEL-351A</div><div class="node-spec" id="statusB">ჩართულია</div></div>
+                <div class="node element-feeder" id="node-userE" style="left: 34%; top: 350px;"><div class="node-title">📐 რეგიონული ფიდერი (10 კვ)</div><div class="relay-box-sel">SEL-351S</div><div class="node-spec" id="statusE">ჩართულია</div></div>
+                <div class="node element-feeder" id="node-userC" style="right: 26%; top: 350px;"><div class="node-title">🏭 ქარხნის ხაზი (35 კვ)</div><div class="relay-box-sel">SEL-421</div><div class="node-spec" id="statusC">ჩართულია</div></div>
+                <div class="node element-feeder" id="node-userD" style="right: 8%; top: 350px;"><div class="node-title">⚙️ ასინქ. ძრავა (6 კვ)</div><div class="relay-box-sel">SEL-701</div><div class="node-spec" id="statusD">ჩართულია</div></div>
+            </div>
+            
+            <h3>📊 SCADA გაფართოებული ტელემეტრია</h3>
+            <div class="scada-screen">
+                <div class="metric">ჯამური დატვირთვა:<span id="currentVal">1060 A</span></div>
+                <div class="metric">სისტემური ძაბვა:<span id="voltageVal">220.0 კვ</span></div>
+                <div class="metric">ავარიამდელი დენი (I_pref): <span id="preFaultCurrentVal">-</span></div>
+                <div class="metric">სისტემის სტატუსი:<span id="modeVal" style="color:var(--success)">ნორმალური რეჟიმი</span></div>
+                <div class="metric">აქტიური რელე და ფუნქცია: <span id="activeProtection">-</span></div>
+                <div class="metric">მოკლედ შერთვის დენი (I_fault): <span id="faultCurrentVal" style="color:var(--danger)">0 A</span></div>
+                <div class="metric">ნარჩენი ძაბვა ავარიისას: <span id="faultVoltageVal" style="color:var(--danger)">-</span></div>
+                <div class="metric">დაცვის მოქმედების დრო: <span id="tripTimeVal">0.00 წმ</span></div>
+                <div class="metric">მანძილი ავარიამდე (X_km): <span id="faultDistanceVal" style="color:var(--warning)">-</span></div>
+                <div class="metric">ნულოვანი მიმდევრობა (3I0): <span id="zeroSeqVal" style="color:var(--warning)">-</span></div>
+                <div class="metric">ავარიის ტიპი / ზონა: <span id="faultTypeVal" style="color:#f5e0dc">-</span></div>
+                <div class="metric">Event Recorder (COMTRADE): <span id="comtradeVal" style="color:#b4befe">READY</span></div>
+            </div>
+            
+            <h3>💥 ავარიული რეჟიმების იმიტაცია</h3>
+            <div class="controls">
+                <button class="btn-fault" onclick="triggerAdvancedFault('at1_diff')">🌀 AT-1 დიფერენციალური ავარია (87AT)</button>
+                <button class="btn-fault" onclick="triggerAdvancedFault('at2_diff')">🌀 AT-2 დიფერენციალური ავარია (87AT)</button>
+                <button class="btn-fault" onclick="triggerAdvancedFault('t1_diff')">⚡ ტრანსფ. T-1 შიდა მ.შ. (87T)</button>
+                <button class="btn-fault" onclick="triggerAdvancedFault('line_a_dist')">🛣️ ეგხ "მაგისტრალი ა" I ზონის ავარია (21/87L)</button>
+                <button class="btn-fault" onclick="triggerAdvancedFault('line_a_dist_zone2')">🛣️ ეგხ "მაგისტრალი ა" II ზონის ავარია (21 Zone 2)</button>
+                <button class="btn-fault" onclick="triggerAdvancedFault('feeder_b_oc')">🏙️ 10 კვ საქალაქო ფიდერი: მდდ (50/51)</button>
+                <button class="btn-fault" onclick="triggerAdvancedFault('feeder_e_ef')">📐 10 კვ რეგიონული ხაზის მიწაზე შეერთვა (67N)</button>
+                <button class="btn-fault" onclick="triggerAdvancedFault('line_c_dist')">🏭 35 კვ ქარხნის ხაზის სამფაზა მ.შ. (21)</button>
+            </div>
+        </div>
+        
+        <div class="side-panel">
+            <button class="btn-reset" onclick="resetSystem()">🔄 სისტემის სრული აღდგენა (Reset)</button>
+            <hr style="border: 0; border-top: 1px solid #313244; margin: 10px 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="margin: 0; font-size: 13px;">📜 მოვლენათა ჟურნალი (Event Log)</h3>
+                <button class="btn-clear" onclick="clearLogs()">🗑️</button>
+            </div>
+            <div class="log-container" id="logs">
+                <div class="log-entry log-success">[სისტემა] ყველა სალტე ნორმალურ რეჟიმშია. სელექციურობა მზადყოფნაშია.</div>
+            </div>
+            <div class="author-signature"><span>👨‍🔬 ავტორი: ბორის ჯინჭველეიშვილი</span></div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

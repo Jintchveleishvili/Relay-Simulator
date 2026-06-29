@@ -1,0 +1,272 @@
+:root { 
+    --bg-color: #0f0f14; 
+    --panel-bg: #161622; 
+    --text-color: #cdd6f4; 
+    --accent-color: #89b4fa; 
+    --success: #a6e3a1; 
+    --danger: #f38ba8; 
+    --warning: #f9e2af; 
+}
+
+body { 
+    font-family: 'Segoe UI', sans-serif; 
+    background-color: var(--bg-color); 
+    color: var(--text-color); 
+    margin: 0; 
+    padding: 15px; 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+}
+
+h1 { 
+    color: var(--accent-color); 
+    font-size: 18px; 
+    margin-bottom: 2px; 
+}
+
+h3 { 
+    margin-top: 0; 
+    color: var(--accent-color); 
+    border-bottom: 1px solid #313244; 
+    padding-bottom: 4px; 
+    font-size: 13px; 
+}
+
+.container { 
+    display: grid; 
+    grid-template-columns: 1fr 340px; 
+    gap: 15px; 
+    width: 100%; 
+    max-width: 1500px; 
+}
+
+.main-panel, .side-panel { 
+    background-color: var(--panel-bg); 
+    border-radius: 8px; 
+    padding: 15px; 
+    box-shadow: 0 4px 20px rgba(0,0,0,0.6); 
+}
+
+.grid-visualization { 
+    background-color: #07070a; 
+    border: 2px solid #313244; 
+    border-radius: 8px; 
+    height: 460px; 
+    position: relative; 
+    overflow: hidden; 
+}
+
+.svg-connections { 
+    position: absolute; 
+    top: 0; 
+    left: 0; 
+    width: 100%; 
+    height: 100%; 
+    pointer-events: none; 
+    z-index: 1; 
+}
+
+.flow-line { 
+    fill: none; 
+    stroke: #2a2b3d; 
+    stroke-width: 3; 
+    transition: stroke 0.2s; 
+}
+
+.flow-line.active { 
+    stroke: var(--success); 
+    stroke-width: 3.5; 
+    stroke-dasharray: 8, 6; 
+    animation: power-flow 0.4s infinite linear; 
+    filter: drop-shadow(0px 0px 3px var(--success)); 
+}
+
+.flow-line.fault { 
+    stroke: var(--danger); 
+    stroke-dasharray: 5, 3; 
+    animation: power-flow 0.15s infinite linear; 
+    filter: drop-shadow(0px 0px 6px var(--danger)); 
+}
+
+.flow-line.tripped { 
+    stroke: #222330; 
+    stroke-dasharray: none; 
+    animation: none; 
+    filter: none; 
+}
+
+@keyframes power-flow { 
+    to { stroke-dashoffset: -14; } 
+}
+
+.busbar { 
+    position: absolute; 
+    background: #313244; 
+    height: 8px; 
+    border-radius: 4px; 
+    z-index: 2; 
+    transition: background 0.3s; 
+}
+
+.busbar.active { 
+    background: #89b4fa; 
+    filter: drop-shadow(0 0 4px #89b4fa); 
+}
+
+.busbar.tripped { 
+    background: #222330; 
+}
+
+.bus-220 { 
+    top: 30px; 
+    left: 15%; 
+    width: 70%; 
+    background: #fab387; 
+}
+
+.busbar-label { 
+    position: absolute; 
+    top: -18px; 
+    left: 10px; 
+    font-size: 10px; 
+    font-weight: bold; 
+    color: #a6adc8; 
+    font-family: monospace; 
+}
+
+.node { 
+    position: absolute; 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    background: #1e1e2e; 
+    padding: 5px; 
+    border-radius: 4px; 
+    border: 1px solid #45475a; 
+    text-align: center; 
+    z-index: 3; 
+}
+
+.element-at { width: 130px; border-color: #fab387; }
+.element-transformer { width: 110px; border-color: #f9e2af; }
+.element-feeder { width: 140px; border-color: #a6e3a1; }
+
+.node-title { font-size: 10px; font-weight: bold; color: #cdd6f4; }
+.node-voltage { font-size: 9px; color: #89b4fa; }
+.node-spec { font-size: 9px; margin-top: 2px; font-weight: bold; }
+
+.relay-box-sel { 
+    background: #000; 
+    color: #fab387; 
+    font-family: monospace; 
+    font-size: 9px; 
+    padding: 1px 4px; 
+    border-radius: 2px; 
+    margin-top: 3px; 
+    border: 1px solid #313244; 
+}
+
+.controls { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr; 
+    gap: 6px; 
+    margin-top: 8px; 
+}
+
+button { 
+    color: white; 
+    border: none; 
+    padding: 6px; 
+    border-radius: 4px; 
+    cursor: pointer; 
+    font-weight: bold; 
+    font-size: 10px; 
+}
+
+.btn-fault { 
+    background: #1a1a24; 
+    border: 1px solid var(--danger); 
+    text-align: left; 
+}
+
+.btn-fault:hover { 
+    background: var(--danger); 
+    color: #000; 
+}
+
+.btn-reset { 
+    background: var(--success); 
+    color: #11111b; 
+    font-size: 12px; 
+    width: 100%; 
+    padding: 8px; 
+}
+
+.scada-screen { 
+    background: #050508; 
+    border-radius: 6px; 
+    padding: 8px; 
+    font-family: monospace; 
+    font-size: 11px; 
+    display: grid; 
+    grid-template-columns: 1fr 1fr; 
+    gap: 6px; 
+    border: 1px solid #222330; 
+}
+
+.metric { 
+    background: #11111a; 
+    padding: 4px 6px; 
+    border-radius: 3px; 
+    display: flex; 
+    justify-content: space-between; 
+    border-left: 2px solid var(--accent-color); 
+}
+
+.log-container { 
+    background: #050508; 
+    border-radius: 6px; 
+    padding: 6px; 
+    height: 530px; 
+    overflow-y: auto; 
+    font-family: monospace; 
+    font-size: 10px; 
+    border: 1px solid #222330; 
+}
+
+.log-entry { margin-bottom: 3px; line-height: 1.3; }
+.log-success { color: var(--success); } 
+.log-warn { color: var(--warning); } 
+.log-danger { color: var(--danger); }
+
+.spark { 
+    position: absolute; 
+    font-size: 22px; 
+    display: none; 
+    z-index: 5; 
+    transform: translate(-50%, -50%); 
+}
+
+.author-signature { 
+    position: absolute; 
+    bottom: 6px; 
+    right: 15px; 
+    font-size: 9px; 
+    color: #a6adc8; 
+    font-family: monospace; 
+    opacity: 0.5; 
+}
+
+/* ინპუტების დამატებითი ვიზუალი */
+input[type="number"] {
+    background: #1e1e2e;
+    color: #cdd6f4;
+    border: 1px solid #45475a;
+    border-radius: 4px;
+    padding: 2px;
+    outline: none;
+}
+input[type="number"]:focus {
+    border-color: var(--accent-color);
+}
